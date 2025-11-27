@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <title>Slip Keputusan UPKK 2024 - SK Chicha Menyabong</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f5f7fb;
+      color: #222;
+    }
+    h1, h2, h3 {
+      margin: 0 0 8px;
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input[type="file"],
+    input[type="text"],
+    select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #d0d4e4;
+      font-size: 0.9rem;
+      min-width: 200px;
+    }
+    input[type="text"] {
+      width: 220px;
+    }
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #2f6fed;
+      color: white;
+    }
+    .btn-secondary {
+      background: #e4e7f5;
+      color: #222;
+    }
+    .btn-primary:disabled {
+      background: #a6b6f5;
+      cursor: not-allowed;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: #555;
+      margin-top: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #e0e4f0;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #eef2ff;
+      font-weight: 600;
+    }
+    tbody tr:hover {
+      background: #f7f8ff;
+      cursor: pointer;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #eef2ff;
+      margin-left: 4px;
+    }
+
+    /* Slip styling */
+    #slip-container {
+      margin-top: 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #dce2f5;
+      padding: 16px 20px;
+    }
+    #slip-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    #slip-header h2 {
+      margin-bottom: 4px;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+    }
+    #slip-header h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .slip-meta {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .slip-meta strong {
+      display: inline-block;
+      min-width: 110px;
+    }
+    .slip-table {
+      font-size: 0.9rem;
+    }
+    .slip-footer {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #slip-container {
+        border: none;
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Kawasan kawalan atas -->
+    <div class="card no-print">
+      <h1>Pengurusan Slip Keputusan UPKK 2024</h1>
+      <p style="font-size:0.9rem; color:#555;">
+        1. Export <strong>Data Asal</strong> dari Excel kepada CSV.<br>
+        2. Upload CSV di sini &rarr; pilih nama murid &rarr; klik baris atau pilih di senarai &rarr; <strong>Cetak Slip</strong>.
+      </p>
+      <div class="flex">
+        <div>
+          <label for="csvFile">Fail CSV Keputusan UPKK</label>
+          <input type="file" id="csvFile" accept=".csv" />
+          <div id="status" class="status">Belum ada data dimuat naik.</div>
+        </div>
+        <div>
+          <label for="searchName">Cari Nama Murid</label>
+          <input type="text" id="searchName" placeholder="Taip sebahagian nama..." />
+        </div>
+        <div>
+          <label for="selectNama">Pilih Murid</label>
+          <select id="selectNama" disabled>
+            <option value="">- Belum ada data -</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn-primary" id="btnCetak" disabled>Cetak Slip</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jadual ringkasan calon -->
+    <div class="card no-print" id="card-table" style="display:none;">
+      <h3>Senarai Calon & Ringkasan A</h3>
+      <table id="tableCalon">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama</th>
+            <th>MyKid</th>
+            <th>Jumlah A</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="status">Klik pada baris murid untuk jana slip.</p>
+    </div>
+
+    <!-- Slip Keputusan -->
+    <div class="card" id="slip-card" style="display:none;">
+      <div id="slip-container">
+        <div id="slip-header">
+          <h2>SLIP KEPUTUSAN UPKK 2024</h2>
+          <h3>Jabatan Kemajuan Islam Malaysia (JAKIM)</h3>
+          <h3>SEKOLAH KEBANGSAAN CHICHA MENYABONG</h3>
+        </div>
+        <div class="slip-meta">
+          <div><strong>Nama Murid</strong>: <span id="slip-nama"></span></div>
+          <div><strong>No. MyKid</strong>: <span id="slip-mykid"></span></div>
+          <div><strong>Pusat UPKK</strong>: SEK KEBANGSAAN CHICHA MENYABONG</div>
+        </div>
+
+        <table class="slip-table">
+          <thead>
+            <tr>
+              <th style="width:80px;">Kod</th>
+              <th>Mata Pelajaran</th>
+              <th style="width:80px; text-align:center;">Gred</th>
+            </tr>
+          </thead>
+          <tbody id="slip-body"></tbody>
+        </table>
+
+        <div class="slip-footer">
+          <p>Tarikh Cetakan: ____________________________</p>
+          <p style="margin-top:6px;">
+            <strong>Nota:</strong> Slip ini adalah cetakan sekolah berasaskan keputusan rasmi UPKK tahun 2024.
+          </p>
+        </div>
+      </div>
+      <div class="no-print" style="margin-top:10px;">
+        <button class="btn-secondary" onclick="window.print()">Cetak Slip Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Peta nama kolum CSV -> label mata pelajaran yang kemas
+    const subjectMap = [
+      { key: "UPKK 01 AL QURAN", label: "AL QURAN", code: "UPKK 01" },
+      { key: "UPKK 02 AKID AH", label: "AKIDAH", code: "UPKK 02" },
+      { key: "UPKK 03 SIRAH", label: "SIRAH", code: "UPKK 03" },
+      { key: "UPKK 04 ADAB", label: "ADAB", code: "UPKK 04" },
+      { key: "UPKK 05 JAWI D AN KH AT", label: "JAWI DAN KHAT", code: "UPKK 05" },
+      { key: "UPKK 06 BAH ASA ARAB", label: "BAHASA ARAB", code: "UPKK 06" },
+      { key: "UPKK 07 IBAD AH", label: "IBADAH", code: "UPKK 07" },
+      { key: "UPKK 08 PENGH AYATAN CARA HIDUP ISL AM", label: "PENGHAYATAN CARA HIDUP ISLAM", code: "UPKK 08" },
+      { key: "UPKK 09 AMALI SOL AT", label: "AMALI SOLAT", code: "UPKK 09" }
+    ];
+
+    let records = [];
+    let currentRecord = null;
+
+    const csvFileInput = document.getElementById("csvFile");
+    const statusEl = document.getElementById("status");
+    const searchNameInput = document.getElementById("searchName");
+    const selectNama = document.getElementById("selectNama");
+    const tableBody = document.querySelector("#tableCalon tbody");
+    const cardTable = document.getElementById("card-table");
+    const slipCard = document.getElementById("slip-card");
+    const slipNama = document.getElementById("slip-nama");
+    const slipMykid = document.getElementById("slip-mykid");
+    const slipBody = document.getElementById("slip-body");
+    const btnCetak = document.getElementById("btnCetak");
+
+    csvFileInput.addEventListener("change", handleFile);
+    searchNameInput.addEventListener("input", renderTable);
+    selectNama.addEventListener("change", handleSelectNama);
+    btnCetak.addEventListener("click", () => window.print());
+
+    function handleFile(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        parseCSV(text);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function parseCSV(text) {
+      records = [];
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+      if (lines.length < 2) {
+        statusEl.textContent = "CSV tidak sah atau tiada data.";
+        return;
+      }
+
+      const headers = lines[0].split(",").map(h => h.trim());
+
+      lines.slice(1).forEach(line => {
+        const cols = line.split(",");
+        if (cols.length !== headers.length) return;
+        const rec = {};
+        headers.forEach((h, idx) => {
+          rec[h] = (cols[idx] || "").trim();
+        });
+        if (rec["Nama"]) {
+          records.push(rec);
+        }
+      });
+
+      if (records.length === 0) {
+        statusEl.textContent = "Tiada rekod sah ditemui dalam CSV.";
+        return;
+      }
+
+      statusEl.textContent = `Berjaya muat naik: ${records.length} calon.`;
+      cardTable.style.display = "block";
+      selectNama.disabled = false;
+      btnCetak.disabled = false;
+
+      populateSelect();
+      renderTable();
+    }
+
+    function populateSelect() {
+      selectNama.innerHTML = "";
+      const optDefault = document.createElement("option");
+      optDefault.value = "";
+      optDefault.textContent = "- Pilih Murid -";
+      selectNama.appendChild(optDefault);
+
+      const sorted = [...records].sort((a, b) => a.Nama.localeCompare(b.Nama, "ms"));
+      sorted.forEach(rec => {
+        const opt = document.createElement("option");
+        opt.value = rec.MyKid;
+        opt.textContent = rec.Nama + " (" + rec.MyKid + ")";
+        selectNama.appendChild(opt);
+      });
+    }
+
+    function renderTable() {
+      tableBody.innerHTML = "";
+      const q = searchNameInput.value.toLowerCase().trim();
+      let filtered = records;
+      if (q) {
+        filtered = records.filter(r => r.Nama.toLowerCase().includes(q));
+      }
+
+      filtered.forEach((rec, idx) => {
+        const tr = document.createElement("tr");
+        tr.addEventListener("click", () => showSlip(rec));
+        const tdIdx = document.createElement("td");
+        tdIdx.textContent = idx + 1;
+        const tdNama = document.createElement("td");
+        tdNama.textContent = rec.Nama;
+        const tdMykid = document.createElement("td");
+        tdMykid.textContent = rec.MyKid;
+        const tdA = document.createElement("td");
+        const jumlahA = countA(rec);
+        tdA.textContent = jumlahA;
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = "A";
+        tdA.appendChild(pill);
+
+        tr.appendChild(tdIdx);
+        tr.appendChild(tdNama);
+        tr.appendChild(tdMykid);
+        tr.appendChild(tdA);
+        tableBody.appendChild(tr);
+      });
+
+      if (filtered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.textContent = "Tiada murid sepadan dengan carian.";
+        tr.appendChild(td);
+        tableBody.appendChild(tr);
+      }
+    }
+
+    function countA(rec) {
+      let count = 0;
+      subjectMap.forEach(sub => {
+        if (rec[sub.key] && rec[sub.key].toUpperCase() === "A") {
+          count++;
+        }
+      });
+      return count;
+    }
+
+    function handleSelectNama() {
+      const mykid = selectNama.value;
+      if (!mykid) return;
+      const rec = records.find(r => r.MyKid === mykid);
+      if (rec) showSlip(rec);
+    }
+
+    function showSlip(rec) {
+      currentRecord = rec;
+      slipNama.textContent = rec.Nama || "";
+      slipMykid.textContent = rec.MyKid || "";
+      slipBody.innerHTML = "";
+
+      subjectMap.forEach(sub => {
+        const tr = document.createElement("tr");
+        const tdCode = document.createElement("td");
+        const tdName = document.createElement("td");
+        const tdGrade = document.createElement("td");
+
+        tdCode.textContent = sub.code;
+        tdName.textContent = sub.label;
+        tdGrade.textContent = (rec[sub.key] || "").toUpperCase();
+        tdGrade.style.textAlign = "center";
+
+        tr.appendChild(tdCode);
+        tr.appendChild(tdName);
+        tr.appendChild(tdGrade);
+        slipBody.appendChild(tr);
+      });
+
+      slipCard.style.display = "block";
+      // scroll ke slip
+      slipCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  </script>
+</body>
+</html>
